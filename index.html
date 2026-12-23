@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GIV&C - Global Income, Value & Community</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>body{font-family:system-ui;margin:0;background:#0f172a;color:#fff}header{padding:20px;background:#6d28d9}main{padding:20px}.card{background:#1e293b;padding:16px;border-radius:12px;margin:12px 0}button{background:#facc15;border:0;padding:12px 16px;border-radius:10px;font-weight:700;width:100%;margin:6px 0}input{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;color:#000}.ok{color:#4ade80}</style></head>
+<body><header><h1>GIV&amp;C</h1><p>Global Income, Value &amp; Community • Powered by Pi</p><p id="user">Not logged in</p></header>
+<main><div class="card"><h2>1. Login with Pi</h2><button onclick="login()">Login with Pi</button><p id="loginMsg"></p></div>
+<div class="card"><h2>2. Your Balance</h2><p>Pi Balance: <b id="bal">--</b></p><button onclick="getBal()">Refresh Balance</button></div>
+<div class="card"><h2>3. Earn - Daily Check-in</h2><p>Check in today to earn GIVC Points (saved on this device).</p><p>Points: <b id="pts">0</b></p><button onclick="checkin()">Check In Today</button></div>
+<div class="card"><h2>4. Pay with Pi (Test)</h2><input id="amt" type="number" value="0.1" step="0.01"><button onclick="pay()">Pay Pi</button><p id="payMsg"></p></div>
+<div class="card"><h2>About</h2><p>GIV&C connects Pi Pioneers to real earning tasks, community and value. This is v1 - real Pi login + real Pi payment flow.</p><p><a style="color:#facc15" href="privacy.html">Privacy Policy</a></p></div></main>
+<script>
+const Pi=window.Pi; Pi.init({version:"2.0",sandbox:true});
+let auth=null;
+document.getElementById('pts').innerText=localStorage.getItem('givc_pts')||0;
+async function login(){try{auth=await Pi.authenticate(['username','payments','wallet_address'],onIncomplete);document.getElementById('user').innerText='Hello @'+auth.user.username;document.getElementById('loginMsg').innerText='Logged in as @'+auth.user.username;}catch(e){document.getElementById('loginMsg').innerText='Login failed: '+e.message+' - Open this in Pi Browser.'}}
+function onIncomplete(p){console.log('Incomplete',p)}
+async function getBal(){if(!auth) return alert('Login first');try{const r=await Pi.getBalance();document.getElementById('bal').innerText=JSON.stringify(r);}catch(e){document.getElementById('bal').innerText='Open in Pi Browser to see real balance.'}}
+function checkin(){let p=parseInt(localStorage.getItem('givc_pts')||0)+10;localStorage.setItem('givc_pts',p);document.getElementById('pts').innerText=p;alert('Checked in! +10 Points');}
+async function pay(){if(!auth) return alert('Login first');const amt=parseFloat(document.getElementById('amt').value||0.1);try{await Pi.createPayment({amount:amt,memo:'GIVC Test Payment',metadata:{type:'test'}},{onReadyForServerApproval:(id)=>document.getElementById('payMsg').innerText='Payment created: '+id+' - Needs server approval in full version.',onReadyForServerCompletion:(id,tx)=>document.getElementById('payMsg').innerText='Payment completed: '+tx, onCancel:()=>document.getElementById('payMsg').innerText='Payment cancelled', onError:(e)=>document.getElementById('payMsg').innerText='Error: '+e.message});}catch(e){document.getElementById('payMsg').innerText='Error: '+e.message}}
+</script></body></html>
